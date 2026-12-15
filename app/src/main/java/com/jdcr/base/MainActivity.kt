@@ -1,86 +1,160 @@
 package com.jdcr.base
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.jdcr.jdcrpullrefresh.JdcrPullRefresh
+import com.jdcr.jdcrpullrefresh.PullRefreshResult
 import com.jdcr.base.ui.theme.JdcrDevelopBaseTheme
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.lifecycle.lifecycleScope
-import com.jdcr.jdcrbase.device.JdcrDeviceInfo
-import com.jdcr.jdcrbase.device.JdcrDeviceUtils
-import com.jdcr.jdcrbase.device.JdcrShakeDetector
-import com.jdcr.jdcrbase.environment.EnvHostData
-import com.jdcr.jdcrbase.environment.JdcrAppEnv
-import com.jdcr.jdcrbase.environment.JdcrAppEnvUtils
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-
-data class TestEnvHost(
-    override val first: String = "baidu.com",
-    override val second: String = "",
-    override val third: String = "",
-) : EnvHostData
-
-val devEnv = JdcrAppEnv.Internal.Dev(TestEnvHost(), TestEnvHost())
-val testEnv = JdcrAppEnv.Internal.Test(TestEnvHost(), TestEnvHost())
-val stagingEnv = JdcrAppEnv.Internal.Staging(TestEnvHost(), TestEnvHost())
-val releaseEnv = JdcrAppEnv.Release(TestEnvHost(), TestEnvHost())
+import kotlinx.coroutines.*
+import kotlin.time.TimeSource
 
 class MainActivity : ComponentActivity() {
-
-    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        lifecycleScope.launch(Dispatchers.Default) {
-            delay(5000)
-        }
-        val context = this
-        Log.d("jdcr_", JdcrDeviceInfo().toString())
-        Log.d("jdcr_", JdcrDeviceUtils.getSystemName() ?: "")
-        JdcrDeviceUtils.getRAMInfo()
-        JdcrDeviceUtils.getStorageInfo()
-        JdcrShakeDetector {
-
-        }.start()
-
-        JdcrAppEnvUtils.initInfo(releaseEnv, stagingEnv, testEnv, devEnv)
-        JdcrAppEnvUtils.changeEnv(JdcrAppEnv.Type.Test, null)
-        Log.d("jdcr_", JdcrAppEnvUtils.getCurrent().host.first)
-
-        setContent {
-            JdcrDevelopBaseTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
-        }
+        enableEdgeToEdge()
+        setContent { JdcrDevelopBaseTheme { Lab(remember { baseCases(this) }) } }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+internal class DemoCase(
+    val group: String,
+    val name: String,
+    val expected: String,
+    val test: suspend () -> String,
+)
+
+private enum class Outcome(val label: String) {
+    Running("进行中"), Passed("通过"), Failed("失败"), Cancelled("已取消")
 }
 
-@Preview(showBackground = true)
+private data class Report(val outcome: Outcome, val detail: String = "")
+
 @Composable
-fun GreetingPreview() {
-    JdcrDevelopBaseTheme {
-        Greeting("Android")
+private fun Lab(cases: List<DemoCase>) {
+    var manual by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var page by rememberSaveable { mutableStateOf<String?>(null) }
+    val results = remember { mutableStateMapOf<DemoCase, Report>() }
+    var running by remember { mutableStateOf<Job?>(null) }
+    var current by remember { mutableStateOf("") }
+    if (manual) {
+        DeviceLab { manual = false }
+        return
+    }
+    val groups = cases.groupBy { it.group }
+    val visible = groups[page] ?: cases
+    val passed = visible.count { results[it]?.outcome == Outcome.Passed }
+    val failed = visible.filter { results[it]?.outcome == Outcome.Failed }
+
+    suspend fun run(selection: List<DemoCase>): PullRefreshResult = coroutineScope {
+        if (running != null) return@coroutineScope PullRefreshResult.Failure
+        running = coroutineContext.job
+        try {
+            selection.forEach { results.remove(it) }
+            for (item in selection) {
+                ensureActive()
+                current = item.name
+                results[item] = Report(Outcome.Running)
+                val start = TimeSource.Monotonic.markNow()
+                try {
+                    val detail = withTimeoutOrNull(20_000) {
+                        withContext(Dispatchers.IO) { item.test() }
+                    } ?: error("20 秒内未完成")
+                    results[item] = Report(Outcome.Passed, "$detail  ·  ${start.elapsedNow().inWholeMilliseconds} ms")
+                } catch (cancel: CancellationException) {
+                    results[item] = Report(Outcome.Cancelled)
+                    throw cancel
+                } catch (error: Exception) {
+                    results[item] = Report(Outcome.Failed, error.message ?: error.javaClass.simpleName)
+                }
+            }
+            if (selection.all { results[it]?.outcome == Outcome.Passed }) PullRefreshResult.Success
+            else PullRefreshResult.Failure
+        } finally {
+            current = ""
+            running = null
+        }
+    }
+
+    BackHandler(page != null) { page = null }
+    Scaffold { insets ->
+        JdcrPullRefresh(
+            onRefresh = { run(visible) },
+            modifier = Modifier.fillMaxSize().padding(insets)
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item {
+                    if (page != null) TextButton({ page = null }) { Text("‹  全部场景") }
+                    Text("JdcrDevBase   /   自测", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(page ?: "基础能力", style = MaterialTheme.typography.headlineMedium)
+                    Text("存储测试仅使用自测数据，传感器需手动开启。", style = MaterialTheme.typography.bodyMedium)
+                }
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("$passed / ${visible.size}  通过    ${failed.size}  失败", style = MaterialTheme.typography.titleLarge)
+                            LinearProgressIndicator({ passed.toFloat() / visible.size }, Modifier.fillMaxWidth())
+                            Text(current.ifEmpty { "下拉复测当前页，点场景查看明细" })
+                            Row {
+                                if (running != null) {
+                                    Button({ running?.cancel() }) { Text("取消本轮") }
+                                } else {
+                                    Button({ scope.launch { run(visible) } }) { Text(if (page == null) "全部自测" else "运行本组") }
+                                    if (failed.isNotEmpty()) TextButton({ scope.launch { run(failed) } }) { Text("重试失败项") }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (page == null) {
+                    item { OutlinedButton({ manual = true }, Modifier.fillMaxWidth(), enabled = running == null) { Text("设备交互 · 键盘、摇动与剪贴板") } }
+                    items(groups.keys.toList()) { title ->
+                        val group = groups.getValue(title)
+                        val count = group.count { results[it]?.outcome == Outcome.Passed }
+                        val hasError = group.any { results[it]?.outcome == Outcome.Failed }
+                        OutlinedCard(onClick = { page = title }) {
+                            ListItem(
+                                headlineContent = { Text(title) },
+                                supportingContent = { Text(group.joinToString(" · ") { it.name }) },
+                                trailingContent = { Text(if (hasError) "有失败  ›" else "$count/${group.size}  ›") }
+                            )
+                        }
+                    }
+                } else {
+                    items(visible) { item ->
+                        val report = results[item]
+                        OutlinedCard {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(item.name, style = MaterialTheme.typography.titleMedium)
+                                Text(item.expected)
+                                val color = when (report?.outcome) {
+                                    Outcome.Failed -> MaterialTheme.colorScheme.error
+                                    else -> MaterialTheme.colorScheme.primary
+                                }
+                                SelectionContainer { Text(report?.let { "${it.outcome.label}  ${it.detail}" } ?: "未运行", color = color) }
+                                TextButton({ scope.launch { run(listOf(item)) } }, enabled = running == null) { Text("单项验证") }
+                            }
+                        }
+                    }
+                }
+                item { TextButton({ results.clear() }, enabled = running == null) { Text("清空本次报告") } }
+            }
+        }
     }
 }
