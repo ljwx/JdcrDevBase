@@ -1,6 +1,7 @@
 package com.jdcr.jdcrbase
 
 import com.jdcr.jdcrbase.coroutine.*
+import com.jdcr.jdcrbase.environment.*
 import com.jdcr.jdcrbase.view.ClickThrottle
 import com.jdcr.jdcrbase.datastore.JdcrPreferences
 import com.jdcr.jdcrbase.number.to2Decimal
@@ -11,6 +12,41 @@ import kotlin.time.TestTimeSource
 import kotlin.time.Duration.Companion.milliseconds
 
 class BaseTest {
+    @Test fun lateEnvironmentAccessDoesNotSelectAnUnrelatedServer() {
+        val hosts = object : EnvHostData {
+            override val first = "example"
+            override val second = ""
+            override val third = ""
+        }
+        val release = JdcrAppEnv.Release(hosts, hosts)
+        JdcrAppEnvUtils.initInfo(release, JdcrAppEnv.Internal.Staging(hosts, hosts),
+            JdcrAppEnv.Internal.Test(hosts, hosts), JdcrAppEnv.Internal.Dev(hosts, hosts))
+        assertSame(release, JdcrAppEnvUtils.getCurrentOrNull())
+        JdcrAppEnvUtils.destroy()
+        assertNull(JdcrAppEnvUtils.getCurrentOrNull())
+        val results = mutableListOf<Boolean>()
+        JdcrAppEnvUtils.changeEnv(JdcrAppEnv.Type.Test) { results.add(it) }
+        assertEquals(listOf(false), results)
+        assertFailsWith<IllegalStateException> { JdcrAppEnvUtils.getCurrent() }
+    }
+
+    @Test fun brokenDetachDoesNotReplaceCancellation() = runTest {
+        val child = launch(start = CoroutineStart.UNDISPATCHED) {
+            safeSuspendCancellableCoroutine<Unit>(onCancel = { error("detach") }) {}
+        }
+        child.cancelAndJoin()
+        assertTrue(child.isCancelled)
+    }
+
+    @Test fun brokenReporterPreservesOriginalFailureAndNextTask() = runTest {
+        val original = IllegalStateException("original")
+        JdcrSafeCoroutineScope(onError = { error("diagnostics") }).use { scope ->
+            val task = scope.async<Int> { throw original }
+            assertEquals(original.message, assertFailsWith<IllegalStateException> { task.await() }.message)
+            assertEquals(42, scope.async { 42 }.await())
+        }
+    }
+
     @Test fun exactWindow() {
         val time = TestTimeSource()
         val gate = ClickThrottle(300, time)

@@ -1,6 +1,7 @@
 package com.jdcr.jdcrbase.environment
 
 import com.jdcr.jdcrbase.coroutine.JdcrSafeCoroutineScope
+import com.jdcr.jdcrbase.coroutine.notifySafely
 import com.jdcr.jdcrbase.datastore.JdcrDataStore
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
@@ -113,7 +114,7 @@ object JdcrAppEnvUtils {
 
     fun changeEnv(env: JdcrAppEnv.Type, success: ((Boolean) -> Unit)?) {
         synchronized(lock) {
-            val session = session()
+            val session = current ?: return@synchronized
             session.job?.cancel()
             session.job = session.scope.launch {
                 val saved = writes.withLock { JdcrDataStore.putString(key, env.type) }
@@ -122,8 +123,14 @@ object JdcrAppEnvUtils {
                 }
                 if (success != null) withContext(callbackDispatcher) { success(saved) }
             }
+            return
         }
+        // 未接纳任务时没有可用会话。在锁外同步告知拒绝，允许调用方重新初始化。
+        if (success != null) notifySafely { success(false) }
     }
+
+    /** 跨生命周期读取。未初始化或已销毁时，不猜测环境。 */
+    fun getCurrentOrNull(): JdcrAppEnv? = synchronized(lock) { current?.state?.value }
 
     fun getCurrent(): JdcrAppEnv = env.value
     fun isCurrentRelease(): Boolean = getCurrent() is JdcrAppEnv.Release

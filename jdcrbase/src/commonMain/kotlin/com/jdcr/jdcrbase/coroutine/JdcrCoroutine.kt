@@ -31,7 +31,7 @@ suspend inline fun <T> safeSuspendCancellableCoroutine(
         }
     } finally {
         // 注册必须同步且短暂。若期间已取消，安装处理器时会立即执行解绑。
-        cont.invokeOnCancellation { onCancel() }
+        cont.invokeOnCancellation { notifySafely { onCancel() } }
     }
 }
 
@@ -68,8 +68,8 @@ class JdcrSafeCoroutineScope(
 
     private fun report(throwable: Throwable) {
         if (throwable is CancellationException) return
-        reportCoroutineError(throwable)
-        onError?.invoke(throwable)
+        notifySafely { reportCoroutineError(throwable) }
+        notifySafely { onError?.invoke(throwable) }
     }
 
     fun cancelChildren() {
@@ -80,6 +80,16 @@ class JdcrSafeCoroutineScope(
 
     fun destroy() {
         coroutineContext.cancel(CancellationException("销毁协程"))
+    }
+}
+
+// 完成和取消处理器不能再抛普通异常。诊断失败时不重新调用宿主的错误回调。
+@PublishedApi
+internal inline fun notifySafely(notify: () -> Unit) {
+    try {
+        notify()
+    } catch (error: Exception) {
+        println("JdcrDevBase callback failed (${error::class.simpleName})")
     }
 }
 
