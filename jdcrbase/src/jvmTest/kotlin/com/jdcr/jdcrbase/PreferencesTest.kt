@@ -31,6 +31,10 @@ class PreferencesTest {
             open {
                 assertEquals("3.25", getDataStore().data.first()[stringPreferencesKey("d")])
                 assertEquals(5, get("n", 0))
+                assertEquals("fallback", getString("n", "fallback"))
+                assertEquals(33L, getLong("n", 33L))
+                assertEquals(7, getInt("d", 7))
+                assertEquals(5, getInt("n"))
                 assertTrue(remove("n"))
                 assertEquals(9, getInt("n", 9))
                 assertTrue(clear())

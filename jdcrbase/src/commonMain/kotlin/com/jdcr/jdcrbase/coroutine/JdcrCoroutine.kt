@@ -23,11 +23,15 @@ suspend inline fun <T> safeSuspendCancellableCoroutine(
     crossinline register: (once: (T) -> Unit) -> Unit
 ): T = suspendCancellableCoroutine { cont ->
     val once = MutableStateFlow(false)
-    cont.invokeOnCancellation { onCancel() }
-    register { value ->
-        if (once.compareAndSet(false, true) && cont.isActive) {
-            cont.resume(value)
+    try {
+        if (cont.isActive) register { value ->
+            if (once.compareAndSet(false, true) && cont.isActive) {
+                cont.resume(value)
+            }
         }
+    } finally {
+        // 注册必须同步且短暂。若期间已取消，安装处理器时会立即执行解绑。
+        cont.invokeOnCancellation { onCancel() }
     }
 }
 

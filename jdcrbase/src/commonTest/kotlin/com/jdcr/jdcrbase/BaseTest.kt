@@ -32,6 +32,24 @@ class BaseTest {
         assertEquals(1, clean)
     }
 
+    @Test fun cancellationDuringRegistrationDetachesAfterBinding() = runTest {
+        var bound = false
+        var detached = 0
+        val task = launch {
+            safeSuspendCancellableCoroutine<Unit>(onCancel = {
+                bound = false
+                detached++
+            }) {
+                cancel()
+                bound = true
+            }
+        }
+        task.join()
+        assertTrue(task.isCancelled)
+        assertFalse(bound)
+        assertEquals(1, detached)
+    }
+
     @Test fun storePropagatesCancellation() = runTest {
         val store = JdcrPreferences { throw CancellationException("abort") }
         assertFailsWith<CancellationException> { store.getString("key") }

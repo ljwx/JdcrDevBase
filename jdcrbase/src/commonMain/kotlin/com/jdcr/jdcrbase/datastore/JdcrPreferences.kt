@@ -23,9 +23,13 @@ class JdcrPreferences(private val create: () -> DataStore<Preferences>) {
         default
     }
 
-    private suspend fun <T> read(key: Preferences.Key<T>, default: T?): T? {
+    private suspend inline fun <reified T : Any> read(key: Preferences.Key<T>, default: T?): T? {
         if (key.name.isBlank()) return default
-        return attempt(default) { store.data.first()[key] ?: default }
+        return attempt(default) {
+            // Preferences 以键名寻址。旧值的实际类型可能与本次请求不一致。
+            val value: Any? = store.data.first()[key]
+            value as? T ?: default
+        }
     }
 
     private suspend fun <T> write(key: Preferences.Key<T>, value: T?): Boolean {
