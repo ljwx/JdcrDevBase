@@ -31,7 +31,6 @@ object JdcrDeviceUtils {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val info = ActivityManager.MemoryInfo()
         am.getMemoryInfo(info)
-        JdcrDevBaseLog.d("RAM(${(info.availMem / gbSize).to2Decimal()}GB可用/${(info.totalMem / gbSize).to2Decimal()}GB) 低内存:${info.lowMemory}")
         return info
     }
 
@@ -53,13 +52,11 @@ object JdcrDeviceUtils {
     }
 
     fun getStorageInfo(): Pair<Long, Long> {
-        val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getStorageInfoApi26()
         } else {
             getStorageInfoLegacy()
         }
-        JdcrDevBaseLog.d("ROM(${(result.first / gbSize).to2Decimal()}GB可用/${(result.second / gbSize).to2Decimal()}GB)")
-        return result
     }
 
     fun getSystemName(): String? {
@@ -87,14 +84,10 @@ object JdcrDeviceUtils {
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) // API 34
     fun getAppSetId(callback: (Result<String>) -> Unit) {
         val manager = AppSetIdManager.get(context)
-        val executor =
-            ContextCompat.getMainExecutor(context) // 或者使用 ContextCompat.getMainExecutor(context)
+        val executor = ContextCompat.getMainExecutor(context)
         manager.getAppSetId(executor, object : OutcomeReceiver<AppSetId, Exception> {
             override fun onResult(result: AppSetId) {
-                val id = result.id
-                val scope = result.scope
-                JdcrDevBaseLog.d("AppSetId: $id, Scope: $scope")
-                callback(Result.success(id))
+                callback(Result.success(result.id))
             }
 
             override fun onError(error: Exception) {

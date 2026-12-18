@@ -57,7 +57,7 @@ object JdcrAppUtils {
                 0L
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            JdcrDevBaseLog.w("读取版本号失败", e)
             0L
         }
     }

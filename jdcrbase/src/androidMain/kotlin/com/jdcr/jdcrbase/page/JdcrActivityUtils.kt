@@ -25,12 +25,7 @@ fun Context?.toActivity(): Activity? {
     return null
 }
 
-fun Activity?.isAlive(): Boolean {
-    val alive = this != null && !this.isFinishing && !this.isDestroyed
-    JdcrDevBaseLog.i("Activity是否还存活:$alive,${this?.javaClass?.simpleName}")
-    return alive
-}
-
+fun Activity?.isAlive(): Boolean = this != null && !isFinishing && !isDestroyed
 
 object JdcrActivityUtils : Application.ActivityLifecycleCallbacks {
     private val lock = Any()

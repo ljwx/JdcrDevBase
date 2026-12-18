@@ -89,7 +89,7 @@ internal inline fun notifySafely(notify: () -> Unit) {
     try {
         notify()
     } catch (error: Exception) {
-        println("JdcrDevBase callback failed (${error::class.simpleName})")
+        println("JdcrDevBase 回调失败 (${error::class.simpleName})")
     }
 }
 
