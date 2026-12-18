@@ -1,8 +1,6 @@
 package com.jdcr.jdcrbase.keyboard
 
 import android.app.Activity
-import android.graphics.Point
-import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Looper
@@ -18,7 +16,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import com.jdcr.jdcrbase.log.JdcrDevBaseLog
-import kotlin.math.roundToInt
 
 /**
  * 单个 Activity/编辑器页面的软键盘观测器，不修改宿主 softInputMode，不依赖 X5 回调。
@@ -90,7 +87,7 @@ class SoftKeyboardMonitor(
     private var popup: PopupWindow? = null
     private var observedTree: ViewTreeObserver? = null
     private var latestInsets: WindowInsetsCompat? = null
-    private var lastLegacyFrame: LegacyKeyboardFrame? = null
+    private val legacy = LegacyKeyboardMeasurement(activity, options)
     private var readPosted = false
     private val imeAnimations = mutableSetOf<WindowInsetsAnimationCompat>()
     private val confirmHiddenRunnable = Runnable { if (started) readState() }
@@ -147,7 +144,7 @@ class SoftKeyboardMonitor(
         if (!started) return@OnWindowFocusChangeListener
         // 失焦可能是另一个 Activity/原生输入弹窗接管窗口，不能当作键盘收起。
         latestInsets = null
-        lastLegacyFrame = null
+        legacy.reset()
         imeAnimations.clear()
         anchor?.removeCallbacks(animationTimeoutRunnable)
         if (focused) {
@@ -235,7 +232,7 @@ class SoftKeyboardMonitor(
         probe = null
         anchor = null
         latestInsets = null
-        lastLegacyFrame = null
+        legacy.reset()
         imeAnimations.clear()
         readPosted = false
         stateFilter.reset()
@@ -340,7 +337,7 @@ class SoftKeyboardMonitor(
     }
 
     private fun measureState(view: View): State {
-        if (!useSystemInsets) return measureLegacyState(view)
+        if (!useSystemInsets) return legacy.measure(view)
         val insets = ViewCompat.getRootWindowInsets(view) ?: latestInsets
         if (insets == null) return State(Visibility.UNKNOWN, null, Source.UNAVAILABLE)
         val visible = insets.isVisible(WindowInsetsCompat.Type.ime())
@@ -349,45 +346,6 @@ class SoftKeyboardMonitor(
             if (visible) insets.getInsets(WindowInsetsCompat.Type.ime()).bottom else 0,
             Source.SYSTEM_IME,
         )
-    }
-
-    @Suppress("DEPRECATION")
-    private fun measureLegacyState(view: View): State {
-        val decor = activity.window.decorView
-        val hostInsets = ViewCompat.getRootWindowInsets(decor)
-        if (hostInsets == null || hostInsets.isConsumed || view.height <= 0) {
-            return State(Visibility.UNKNOWN, null, Source.UNAVAILABLE)
-        }
-        val location = IntArray(2)
-        decor.getLocationOnScreen(location)
-        val windowBounds = Rect(location[0], location[1], location[0] + decor.width, location[1] + decor.height)
-        val isMultiWindow = Build.VERSION.SDK_INT >= 24 && activity.isInMultiWindowMode
-        if (!activity.window.isFloating && !isMultiWindow) {
-            // 普通 Activity 用显示区域作基准，不使用可能已被 IME 缩小的宿主高度。
-            val displaySize = Point()
-            activity.windowManager.defaultDisplay.getRealSize(displaySize)
-            // 旋转布局尚未同步或窗口被系统限制时，不套用另一套坐标范围。
-            if (decor.width != displaySize.x) return State(Visibility.UNKNOWN, null, Source.UNAVAILABLE)
-            windowBounds.set(0, 0, displaySize.x, displaySize.y)
-        }
-        val rect = Rect()
-        view.getWindowVisibleDisplayFrame(rect)
-        if (rect.height() <= 0) return State(Visibility.UNKNOWN, null, Source.UNAVAILABLE)
-        view.getLocationOnScreen(location)
-        // resize 后 Popup 内部 Insets 可以仍为 0；实际窗口底边才保留了被缩掉的高度。
-        val frame = LegacyKeyboardFrame(
-            windowTopPx = windowBounds.top,
-            windowBottomPx = windowBounds.bottom,
-            visibleBottomPx = minOf(location[1] + view.height, rect.bottom),
-            navigationBarBottomPx = hostInsets.stableInsetBottom,
-        )
-        if (options.debugLogging && frame != lastLegacyFrame) {
-            JdcrDevBaseLog.iKeyboard("SoftKeyboardMonitor 旧版测量:$frame")
-            lastLegacyFrame = frame
-        }
-        val minimumImeExtra = (options.minimumKeyboardExtraDp * activity.resources.displayMetrics.density)
-            .roundToInt().coerceAtLeast(1)
-        return classifyLegacyKeyboardFrame(frame, minimumImeExtra)
     }
 
     private fun publishUnknown() {
@@ -423,38 +381,6 @@ internal fun usesSystemKeyboardInsets(mode: SoftKeyboardMonitor.DetectionMode, s
         }
         SoftKeyboardMonitor.DetectionMode.LEGACY_WINDOW -> false
     }
-
-/** 全部使用屏幕坐标；导航栏基准来自宿主，不能读取已经缩小的 Popup 内部 Insets。 */
-internal data class LegacyKeyboardFrame(
-    val windowTopPx: Int,
-    val windowBottomPx: Int,
-    val visibleBottomPx: Int,
-    val navigationBarBottomPx: Int,
-)
-
-internal fun classifyLegacyKeyboardFrame(frame: LegacyKeyboardFrame, minimumExtraPx: Int): SoftKeyboardMonitor.State {
-    if (frame.windowBottomPx <= frame.windowTopPx ||
-        frame.visibleBottomPx <= frame.windowTopPx || frame.visibleBottomPx > frame.windowBottomPx ||
-        frame.navigationBarBottomPx !in 0 until (frame.windowBottomPx - frame.windowTopPx)) {
-        return SoftKeyboardMonitor.State(SoftKeyboardMonitor.Visibility.UNKNOWN, null, SoftKeyboardMonitor.Source.UNAVAILABLE)
-    }
-    val bottomPx = frame.windowBottomPx - frame.visibleBottomPx
-    val keyboardExtraPx = bottomPx - frame.navigationBarBottomPx
-    val visibility = when {
-        keyboardExtraPx >= minimumExtraPx -> SoftKeyboardMonitor.Visibility.SHOWN
-        keyboardExtraPx > 0 -> SoftKeyboardMonitor.Visibility.UNKNOWN
-        else -> SoftKeyboardMonitor.Visibility.HIDDEN
-    }
-    return SoftKeyboardMonitor.State(
-        visibility,
-        when (visibility) {
-            SoftKeyboardMonitor.Visibility.SHOWN -> bottomPx
-            SoftKeyboardMonitor.Visibility.HIDDEN -> 0
-            SoftKeyboardMonitor.Visibility.UNKNOWN -> null
-        },
-        SoftKeyboardMonitor.Source.LEGACY_WINDOW,
-    )
-}
 
 /** 只处理结果的复核和去重；重试到期必须由监测器重新测量，不能发布缓存的 HIDDEN。 */
 internal class KeyboardStateFilter(private val hiddenConfirmationMillis: Long) {
