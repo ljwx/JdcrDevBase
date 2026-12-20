@@ -139,7 +139,8 @@ nav a{padding:9px 12px}input{font-size:16px}
 <a href="#d2" class="H1">自测与覆盖清单</a>
 <a href="#d3" class="H1">维护与验证</a>
 <a href="#d4" class="H1">升级与行为变更</a>
-<a href="#d5" class="H1">文档导航</a>
+<a href="#d5" class="H1">基础库选型指南</a>
+<a href="#d6" class="H1">文档导航</a>
 </nav>
 <div id="results" hidden></div>
 </aside>
@@ -167,7 +168,7 @@ nav a{padding:9px 12px}input{font-size:16px}
 <div class="shortcuts"><a href="#apis">查接口</a><a href="#d1">快速接入</a><a href="#d0h4">设计演进</a><a href="#d0h9">代码走读</a><a href="#d1h3">注意事项</a><a href="#d0h15">崩溃风险</a><a href="#d0h6">架构图</a></div>
 </section>
 <article><h1 id="d0">架构设计与演进</h1>
-<p><a href="#d5">文档导航</a> · <a href="#d1">使用指南</a> · <a href="#d4">升级差异</a> · <a href="#d3">维护与验证</a></p>
+<p><a href="#d6">文档导航</a> · <a href="#d1">使用指南</a> · <a href="#d4">升级差异</a> · <a href="#d3">维护与验证</a></p>
 <p><strong>从调用端读源码</strong>　打开第 07 节，从调试页选择 Test 开始，依次跟踪地址初始化、300 毫秒节流、偏好持久化和协程取消。先预测三个点击能触发几次切换，再核对哪一次操作能更新页面。</p>
 <h2 id="d0h1">01 设计背景</h2>
 <p>应用启动，缓存还在恢复。开发者刚选了 Test，几毫秒后磁盘才读出上次的 Dev。此时首页该显示哪个环境？如果连接和登录凭证还属于 Dev，谁有资格切换它们？</p>
@@ -528,7 +529,7 @@ nav a{padding:9px 12px}input{font-size:16px}
 <p>按表格顺序权重为 20%、20%、20%、15%、10%、10%、5%，按半分取整。分数针对上述变更与代表路径。以 <code>4d387c5</code> 为源代码基线，本轮强制重跑的 Gradle 测试有 20 项通过，含不同目标的重复用例。Android Demo 构建及 iOS Arm64 目标编译通过。未运行设备。</p>
 <div class="sample"><div class="toolbar">sh<button class="copy">复制</button></div><pre><code class="language-sh">./gradlew --offline --max-workers=2 :jdcrbase:jvmTest :jdcrbase:testAndroidHostTest :jdcrbase:compileTestKotlinIosArm64 :app:assembleDebug</code></pre></div>
 <h3 id="d0h21">跨库经验</h3>
-<p><a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E5%9F%BA%E7%A1%80%E5%BA%93%E7%BB%B4%E6%8A%A4%E4%B8%8E%E9%98%B2%E9%94%99%E6%A1%88%E4%BE%8B.md" target="_blank" rel="noopener">基础库维护与防错案例</a>按真实场景列出各库的决策、反例、断言和未验证边界。</p>
+<p><a href="案例与复核/基础库维护与防错案例.md" target="_blank" rel="noopener">基础库维护与防错案例</a>按真实场景列出各库的决策、反例、断言和未验证边界。</p>
 <h3 id="d0h22">维护者复审与防回归经验</h3>
 <p>状态过滤器跨多次窗口测量保持记忆。SoftKeyboardMonitor.stop 必须清理上次已发布状态和待确认收起时间，失焦时还要丢弃旧窗口测量缓存。KeyboardMeasurementTest 模拟重新开始，验证首个相同状态仍可通知，且新窗口从头计时。厂商输入法与浮窗场景需要另做设备核对。</p>
 <h3 id="d0h23">九维复审与诊断</h3>
@@ -918,7 +919,7 @@ nav a{padding:9px 12px}input{font-size:16px}
 ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ./gradlew -Dmaven.repo.local=/tmp/jdcr-demo/repo -Pversion=local-check :jdcrbase:publishToMavenLocal</code></pre></div>
 <h2 id="d3h1">验证记录</h2>
-<p>2026-12-17 异常安全调整后，选定测试报告共 17 项通过，包含 Gradle 可复用结果。iOS ARM64 编译和 Android 示例构建通过，未运行真机。各库命令与统计口径见<a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E8%B4%A8%E9%87%8F%E5%A4%8D%E6%A0%B8%E8%AE%B0%E5%BD%95.md" target="_blank" rel="noopener">质量复核记录</a>。</p>
+<p>2026-12-17 异常安全调整后，选定测试报告共 17 项通过，包含 Gradle 可复用结果。iOS ARM64 编译和 Android 示例构建通过，未运行真机。各库命令与统计口径见<a href="案例与复核/质量复核记录.md" target="_blank" rel="noopener">质量复核记录</a>。</p>
 <p>2026-12-15 验证记录</p>
 <ul>
 <li>JVM 5 项、Android 宿主 4 项通过，包含 4 项共享测试。覆盖点击边界、重复回调、取消、作用域生命周期、旧 Double 文本和文件重开。</li>
@@ -930,7 +931,7 @@ nav a{padding:9px 12px}input{font-size:16px}
 <h2 id="d3h2">上线验收</h2>
 <p>用旧版本写入六种值和用户自定义设置，覆盖安装后读回。测试前后台、进程重启、环境快速切换、未注册的传感器、键盘旋转与系统返回手势。崩溃上报应在隔离测试进程验证。检查宿主日志是否包含敏感内容。发布后再用正式坐标建立全新消费项目。</p>
 <h2 id="d3h3">设计自评（历史）</h2>
-<p>本节保留旧七维口径，当前九维评分见<a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E8%B4%A8%E9%87%8F%E5%A4%8D%E6%A0%B8%E8%AE%B0%E5%BD%95.md" target="_blank" rel="noopener">质量复核记录</a>。</p>
+<p>本节保留旧七维口径，当前九维评分见<a href="案例与复核/质量复核记录.md" target="_blank" rel="noopener">质量复核记录</a>。</p>
 <p>简洁 8.3、干净 8.4、优雅 8.3、灵活 8.7、稳健 8.0、职责分离 8.6、多平台 8.0，等权平均 8.3 / 10。兼容同步接口仍占空间，Android 独有系统工具较多，设备和线上旧包升级证据仍然不足。</p>
 </article>
 <article><h1 id="d4">升级与行为变更</h1>
@@ -1005,13 +1006,479 @@ nav a{padding:9px 12px}input{font-size:16px}
 <li>以前未初始化或销毁后调用 <code>changeEnv</code> 会抛错。现在拒绝写入，传入回调时在调用线程、锁外同步通知一次 false。已有会话仍异步写入，回调调度与切换顺序不变。已取消的任务不保证通知。</li>
 <li>取消解绑、协程异常诊断或 onError 本身的异常不会二次交给完成处理器，附加诊断只输出异常类型。原任务的取消和 await 失败不变。解绑失败后外部资源状态仍需由注册方核查。内联的 safeSuspendCancellableCoroutine 需要消费端重新编译。</li>
 </ul>
-<p>本次调整的验证范围见<a href="#d3">维护与验证</a>，九维评分、限制及对照基线见<a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E8%B4%A8%E9%87%8F%E5%A4%8D%E6%A0%B8%E8%AE%B0%E5%BD%95.md" target="_blank" rel="noopener">质量复核记录</a>中的 JdcrDevBase 条目。</p>
+<p>本次调整的验证范围见<a href="#d3">维护与验证</a>，九维评分、限制及对照基线见<a href="案例与复核/质量复核记录.md" target="_blank" rel="noopener">质量复核记录</a>中的 JdcrDevBase 条目。</p>
 </article>
-<article><h1 id="d5">开发基础库文档导航</h1>
+<article><h1 id="d5">JDCR 基础库选型指南</h1>
+<p><strong>2026-12-20 · 本地集成版 <code>2026.12.20.1</code> · 13 个 SDK 仓库，33 个可选模块</strong></p>
+<p>只下载了 DevBase，也可以用这页判断需求能否满足。先按任务选模块，再看目标平台和缺口。需要查 API 或改源码时，从<a href="#d5-repositories">仓库索引</a>进入对应版本。DevBase 自身也只在需要它的能力时显式引入。</p>
+<p><a href="#d5-recipes">常见组合</a> · <a href="#d5-capabilities">各库能力与限制</a> · <a href="#d5-platforms">平台速查</a> · <a href="#d5-getting-started">要下载什么</a> · <a href="#d5-repositories">仓库、分支与用法</a></p>
+<p><a id="d5-recipes"></a></p>
+<h2 id="d5h1">先按任务选最小组合</h2>
+<p>表中使用 JdcrDependencies 版本目录的别名。<code>+</code> 表示这项需求同时用到多个能力。只有直接使用某个库的 API 时才需要显式声明它。比如权限模块已经带入诊断日志，仅查询权限时不用再初始化一套日志。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>我要做什么</th>
+<th>从哪些模块开始</th>
+<th>什么情况下需要再加</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>登录后看图文列表</td>
+<td>移动端请求用 <code>jdcr.http</code>，Compose 图片用 <code>jdcr.image.compose</code></td>
+<td>下拉刷新、翻页、状态页分别加 <code>jdcr.refresh</code>、<code>jdcr.loadmore</code>、<code>jdcr.multistate</code>。只保存几个偏好值用 <code>jdcr.base</code></td>
+</tr>
+<tr>
+<td>Android 识别一张已有的二维码图片</td>
+<td><code>jdcr.android.qr</code></td>
+<td>如需现场扫码，加 <code>jdcr.android.camera</code>，由应用取得相机权限。统一申请流程可选 <code>jdcr.permissions</code></td>
+</tr>
+<tr>
+<td>Android 录音或离线识别</td>
+<td>只录音选 <code>jdcr.android.recorder</code>。已有 PCM 识别选 <code>jdcr.android.sherpa</code>，另备模型</td>
+<td>边录边识别才同时用两项。处理已有音频无需申请麦克风</td>
+</tr>
+<tr>
+<td>下载文件并离线播放</td>
+<td>下载任务用 <code>jdcr.transfer</code>，纯播放用 <code>jdcr.player</code></td>
+<td>Compose 视频画面选 <code>jdcr.player.compose</code>。本地整理和校验选 <code>jdcr.files</code>。需要跨启动保存历史再评估 <code>jdcr.database</code></td>
+</tr>
+<tr>
+<td>通过 MQTT 接收设备状态</td>
+<td><code>jdcr.mqtt</code></td>
+<td>传递引入日志，无需 Ktor。设备是否真的执行命令要看业务回执。近场发现与连接另看蓝牙，普通 WebSocket 另选 <code>jdcr.websocket</code></td>
+</tr>
+<tr>
+<td>用蓝牙发送文件</td>
+<td>Android 客户端用 <code>jdcr.android.ble</code>，服务端用 <code>jdcr.android.server</code>。iOS 用 <code>jdcr.radio</code></td>
+<td>读取文件可用文件库。接收确认、重名处理、完整性复核由产品决定</td>
+</tr>
+<tr>
+<td>在 App 内打开网页并与页面通信</td>
+<td>原生界面用 <code>jdcr.webview</code>，Compose 界面用 <code>jdcr.webview.compose</code></td>
+<td>普通网页用 BrowserPage，可信页面按需启用 JdcrHybrid。宿主决定授权、文件选择和跳转规则。需要完整浏览器时还要做历史、标签页等业务</td>
+</tr>
+</tbody></table></div>
+<p><strong>先排除明显不满足的条件。</strong> 例如要做浏览器端图片列表，可以用图片和界面组件。若还希望同一套请求代码覆盖浏览器，当前 <code>jdcr.http</code> 缺少 Web 变体，需要另选请求方案或分端接入。不要因为几个仓库都写着 KMP，就默认所有模块支持同一组平台。</p>
+<p><a id="d5-capabilities"></a></p>
+<h2 id="d5h2">各库能替你完成哪一段</h2>
+<h3 id="d5h3">应用基础与数据</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>仓库</th>
+<th>什么时候用</th>
+<th>先确认什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JdcrDevBase</td>
+<td><code>jdcr.base</code> 提供轻量偏好、环境配置、协程工具、点击节流和日志契约。Android 另有启动、设备、网络、键盘、剪贴板等工具</td>
+<td>偏好读取可能用默认值兜底。需要区分失败与缺失时看原始数据流。恢复环境后才允许请求的应用要等 <code>awaitReady()</code>。敏感凭据另作安全存储</td>
+</tr>
+<tr>
+<td>jdcrlog</td>
+<td><code>jdcr.logs</code> 用于分区、标签、过滤和输出。Android 能接日志文件或业务数据库，其他端可输出到控制台</td>
+<td>只有需要数据库输出才配持久化方案。宿主管理采集范围、脱敏、上传和关闭。日志不能代替业务结果</td>
+</tr>
+<tr>
+<td>JdcrPermissions</td>
+<td><code>jdcr.permissions</code> 查询权限、按需申请、处理排队和设置返回。Android 保留 jdcrlog 与 DevBase 的诊断链</td>
+<td>宿主声明权限及用途，解释拒绝和受限。遇到 <code>LIMITED</code> 要判断已获授权的范围是否够用。两端支持的具体权限有差异。回到前台按最新状态决定下一步</td>
+</tr>
+<tr>
+<td>JdcrDatabase</td>
+<td><code>jdcr.database</code> 提供 SQLite、事务、媒体库、下载与访问历史、日志缓存。只交换媒体模型和协议选 <code>jdcr.media.contract</code></td>
+<td>需要已有表结构和查询时才选数据库。协议可以在 Web 使用，SQLite 实现没有 Web 变体。升级旧库先备份并验证迁移</td>
+</tr>
+<tr>
+<td>JdcrFile</td>
+<td><code>jdcr.files</code> 用于本地路径、资源、复制与校验。Android 文档树和媒体扫描选 <code>jdcr.android.files</code></td>
+<td>应用决定是否长期保留目录授权、是否覆盖文件。复制进度到 100% 还可能校验失败，以最终结果决定能否删源文件</td>
+</tr>
+</tbody></table></div>
+<h3 id="d5h4">网络、设备与网页</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>仓库</th>
+<th>什么时候用</th>
+<th>先确认什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>jdcrhttp</td>
+<td><code>jdcr.http</code> 处理请求、认证会话和 SSE。<code>jdcr.transfer</code> 处理上传下载与队列。<code>jdcr.websocket</code> 处理 WebSocket。独立 MQTT 客户端选 <code>jdcr.mqtt</code></td>
+<td>写操作与上传遇到 401 不自动重放。MQTT 覆盖 3.1.1、QoS 0/1，暂不含 QoS 2、MQTT 5、遗嘱、WebSocket 隧道或进程退出后的本地恢复</td>
+</tr>
+<tr>
+<td>BlutoothCommon</td>
+<td><code>jdcr.radio</code> 做 BLE 分包和组包，iOS 还提供中心与外设。Android 客户端、服务端分别用 <code>jdcr.android.ble</code>、<code>jdcr.android.server</code></td>
+<td>JVM 可复用协议。设备发现、连接和收发要看平台适配与硬件。经典蓝牙、完整快传流程不能只靠这套 BLE 能力</td>
+</tr>
+<tr>
+<td>JdcrWebView</td>
+<td><code>jdcr.webview</code> 提供页面生命周期和网页通信，Android 用系统 WebView，iOS 用 WKWebView。共享 Compose 容器选 <code>jdcr.webview.compose</code></td>
+<td>JVM 提供协议与生命周期，缺桌面浏览器内核。X5 尚未接入。网页可调用哪些原生能力要由宿主明确授权</td>
+</tr>
+</tbody></table></div>
+<h3 id="d5h5">界面、图像与音视频</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>仓库</th>
+<th>什么时候用</th>
+<th>先确认什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JdcrCompose</td>
+<td>导航 <code>jdcr.navigation</code>、下拉刷新 <code>jdcr.refresh</code>、加载更多 <code>jdcr.loadmore</code>、多状态容器 <code>jdcr.multistate</code> 可独立选</td>
+<td>Paging 3 适配仅限 Android。数据加载、重试时机和访问规则由业务决定。页面风格和用户体验另看<a href="公共规范/界面设计/UI设计规范.md" target="_blank" rel="noopener">UI 设计规范</a>与<a href="公共规范/界面设计/交互规范.md" target="_blank" rel="noopener">交互规范</a></td>
+</tr>
+<tr>
+<td>JdcrImage</td>
+<td>请求、来源和缓存策略选 <code>jdcr.images</code>，展示选 <code>jdcr.image.compose</code>，单帧缩放、居中裁剪和 JPEG / PNG 编码选 <code>jdcr.image.processing</code></td>
+<td>小图默认不放大。需要视频抽帧、EXIF 自动纠向或后台下载时另补能力。浏览器受跨域访问限制</td>
+</tr>
+<tr>
+<td>CameraCommon</td>
+<td><code>jdcr.camera</code> 提供共享裁切、iOS 相机与静态识码、JVM 静态识码。Android 预览拍照、二维码、手势识别分别选 <code>jdcr.android.camera</code>、<code>jdcr.android.qr</code>、<code>jdcr.android.gesture</code></td>
+<td>新扫码接口只读 QR。Android 与 JVM 单图最多一条，iOS 可多条。需要一维条码、桌面实时预览时先核对独立方案</td>
+</tr>
+<tr>
+<td>JdcrAudioRecord</td>
+<td><code>jdcr.audio</code> 提供 PCM 会话和多路输出，iOS 与 JVM 可接麦克风。Android 录音编码选 <code>jdcr.android.recorder</code>，识别和关键词检测选 <code>jdcr.android.sherpa</code></td>
+<td>Android 识别模块另需模型。iOS 需配置音频会话，不自动重采样。停止录音后还要核对输出结果</td>
+</tr>
+<tr>
+<td>mediaplayer</td>
+<td><code>jdcr.player</code> 处理纯播放、队列和字幕。原生 Android 画面选 <code>jdcr.android.playerView</code>，双端 Compose 画面选 <code>jdcr.player.compose</code></td>
+<td>Android 用 Media3，支持 HLS 和 DASH。iOS 用 AVPlayer，支持 HLS，实时 OGG 不支持。一次性流有定位和重播限制。宿主管理账号切换、页面释放与音频中断</td>
+</tr>
+</tbody></table></div>
+<p><a id="d5-platforms"></a></p>
+<h2 id="d5h6">平台速查与依赖坐标</h2>
+<p>下面的每一行对应版本目录的一项。平台按本地包的 Gradle 变体列出。<strong>有变体表示可以为该目标选包，实际功能范围要看上一节。</strong> 例如 JVM 有网页协议、蓝牙组包和静态二维码识别，不能据此推断自带浏览器、蓝牙硬件连接或摄像头预览。</p>
+<ul>
+<li><strong>移动端</strong>包含 Android 与 iOS。这里的 iOS 共同范围为 ARM64 真机和 ARM64 模拟器。<code>jdcr.logs</code> 另含 iOS x64。</li>
+<li><strong>Web</strong> 包含 JS 与 Wasm JS。共享代码中选多个模块时，取它们支持平台的交集。只在 Android 使用的能力放在 Android 源集。</li>
+<li>使用 <code>jdcr</code> 版本目录时写 <code>implementation(jdcr.permissions)</code>。直接声明坐标时在第二列后追加版本，例如 <code>implementation("com.github.ljwx.JdcrPermissions:permissions:2026.12.20.1")</code>。</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>目录别名</th>
+<th>Maven 坐标前两段</th>
+<th>本批平台</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>jdcr.base</code></td>
+<td><code>com.github.ljwx.JdcrDevBase:base</code></td>
+<td>移动端、JVM</td>
+</tr>
+<tr>
+<td><code>jdcr.logs</code></td>
+<td><code>com.github.ljwx.jdcrlog:jdcrlog</code></td>
+<td>移动端、JVM、Web</td>
+</tr>
+<tr>
+<td><code>jdcr.database</code></td>
+<td><code>com.github.ljwx.JdcrDatabase:jdcrdatabase</code></td>
+<td>移动端、JVM</td>
+</tr>
+<tr>
+<td><code>jdcr.media.contract</code></td>
+<td><code>com.github.ljwx.JdcrDatabase:media-contract</code></td>
+<td>移动端、JVM、Web</td>
+</tr>
+<tr>
+<td><code>jdcr.permissions</code></td>
+<td><code>com.github.ljwx.JdcrPermissions:permissions</code></td>
+<td>移动端</td>
+</tr>
+<tr>
+<td><code>jdcr.files</code></td>
+<td><code>com.github.ljwx.JdcrFile:file-core</code></td>
+<td>移动端、JVM</td>
+</tr>
+<tr>
+<td><code>jdcr.radio</code></td>
+<td><code>com.github.ljwx.JdcrBleCommon:ble-core</code></td>
+<td>移动端、JVM</td>
+</tr>
+<tr>
+<td><code>jdcr.audio</code></td>
+<td><code>com.github.ljwx.JdcrAudioRecord:audio-core</code></td>
+<td>移动端、JVM</td>
+</tr>
+<tr>
+<td><code>jdcr.camera</code></td>
+<td><code>com.github.ljwx.JdcrCameraCommon:camera-core</code></td>
+<td>移动端、JVM</td>
+</tr>
+<tr>
+<td><code>jdcr.webview</code></td>
+<td><code>com.github.jdcr:jdcrhybrid</code></td>
+<td>移动端、JVM</td>
+</tr>
+<tr>
+<td><code>jdcr.webview.compose</code></td>
+<td><code>com.github.jdcr:hybrid-compose</code></td>
+<td>移动端</td>
+</tr>
+<tr>
+<td><code>jdcr.http</code></td>
+<td><code>com.github.ljwx.jdcrhttp:jdcrhttp-core</code></td>
+<td>移动端</td>
+</tr>
+<tr>
+<td><code>jdcr.transfer</code></td>
+<td><code>com.github.ljwx.jdcrhttp:jdcrtransfer</code></td>
+<td>移动端</td>
+</tr>
+<tr>
+<td><code>jdcr.mqtt</code></td>
+<td><code>com.github.ljwx.jdcrhttp:jdcrmqtt</code></td>
+<td>移动端</td>
+</tr>
+<tr>
+<td><code>jdcr.websocket</code></td>
+<td><code>com.github.ljwx.jdcrhttp:jdcrwebsocket</code></td>
+<td>移动端</td>
+</tr>
+<tr>
+<td><code>jdcr.player</code></td>
+<td><code>com.github.ljwx.mediaplayer:jdcrmediaplayer</code></td>
+<td>移动端</td>
+</tr>
+<tr>
+<td><code>jdcr.player.compose</code></td>
+<td><code>com.github.ljwx.mediaplayer:player-compose</code></td>
+<td>移动端</td>
+</tr>
+<tr>
+<td><code>jdcr.images</code></td>
+<td><code>com.github.ljwx.JdcrImage:image-core</code></td>
+<td>移动端、JVM、Web</td>
+</tr>
+<tr>
+<td><code>jdcr.image.processing</code></td>
+<td><code>com.github.ljwx.JdcrImage:image-processing</code></td>
+<td>移动端、JVM、Web</td>
+</tr>
+<tr>
+<td><code>jdcr.image.compose</code></td>
+<td><code>com.github.ljwx.JdcrImage:image-compose</code></td>
+<td>移动端、JVM、Web</td>
+</tr>
+<tr>
+<td><code>jdcr.navigation</code></td>
+<td><code>com.github.ljwx.JdcrCompose:jdcrnavigation</code></td>
+<td>移动端、JVM、Web</td>
+</tr>
+<tr>
+<td><code>jdcr.refresh</code></td>
+<td><code>com.github.ljwx.JdcrCompose:jdcrpullrefresh</code></td>
+<td>移动端、JVM、Web</td>
+</tr>
+<tr>
+<td><code>jdcr.loadmore</code></td>
+<td><code>com.github.ljwx.JdcrCompose:jdcrloadmore</code></td>
+<td>移动端、JVM、Web</td>
+</tr>
+<tr>
+<td><code>jdcr.multistate</code></td>
+<td><code>com.github.ljwx.JdcrCompose:jdcrmultistate</code></td>
+<td>移动端、JVM、Web</td>
+</tr>
+<tr>
+<td><code>jdcr.android.files</code></td>
+<td><code>com.github.jdcr:JdcrFile</code></td>
+<td>Android</td>
+</tr>
+<tr>
+<td><code>jdcr.android.ble</code></td>
+<td><code>com.github.jdcr:bluetooth</code></td>
+<td>Android</td>
+</tr>
+<tr>
+<td><code>jdcr.android.server</code></td>
+<td><code>com.github.jdcr:jdcrbleserver</code></td>
+<td>Android</td>
+</tr>
+<tr>
+<td><code>jdcr.android.camera</code></td>
+<td><code>com.github.jdcr:camerabase</code></td>
+<td>Android</td>
+</tr>
+<tr>
+<td><code>jdcr.android.qr</code></td>
+<td><code>com.github.jdcr:cameraqrcode</code></td>
+<td>Android</td>
+</tr>
+<tr>
+<td><code>jdcr.android.gesture</code></td>
+<td><code>com.github.jdcr:cameragesture</code></td>
+<td>Android</td>
+</tr>
+<tr>
+<td><code>jdcr.android.recorder</code></td>
+<td><code>com.github.jdcr:audiorecord</code></td>
+<td>Android</td>
+</tr>
+<tr>
+<td><code>jdcr.android.sherpa</code></td>
+<td><code>com.github.jdcr:jdcrsherpa</code></td>
+<td>Android</td>
+</tr>
+<tr>
+<td><code>jdcr.android.playerView</code></td>
+<td><code>com.github.ljwx.mediaplayer:player-view</code></td>
+<td>Android</td>
+</tr>
+</tbody></table></div>
+<p><a id="d5-getting-started"></a></p>
+<h2 id="d5h7">决定要下载什么</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>手头有什么</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只想判断是否适用</td>
+<td>本页已列出本批的公开能力、模块和限制。只需核对涉及的任务和目标平台</td>
+</tr>
+<tr>
+<td>已有完整的本地制品</td>
+<td>把配套的 <code>sdk-repo</code> 放入 App 的 <code>gradle/sdk-repo</code>。保留其中的 POM、<code>.module</code> 与平台制品。用版本目录时还要取同批的 <a href="https://github.com/ljwx/JdcrDependencies/blob/594f90a13f79362802a93758bf3b011cca2cf281/kmp/gradle/jdcr.versions.toml" target="_blank" rel="noopener">jdcr.versions.toml</a>，无需拉取每个 SDK 源码库</td>
+</tr>
+<tr>
+<td>只有 Git 仓库，没有制品</td>
+<td>看 <a href="https://github.com/ljwx/JdcrDependencies/blob/594f90a13f79362802a93758bf3b011cca2cf281/kmp/README.md" target="_blank" rel="noopener">JdcrDependencies 接入与验证</a>。该仓库的 Git 检出默认不附带 <code>sdk-repo</code>。要从源码完整重建本批制品，按<a href="https://github.com/ljwx/JdcrDependencies/blob/594f90a13f79362802a93758bf3b011cca2cf281/kmp/build-sdk.sh" target="_blank" rel="noopener">构建脚本</a>准备 13 个源码仓库。只想用包时，优先取得已生成的整套制品</td>
+</tr>
+<tr>
+<td>要排查、替换或修改某个库</td>
+<td>从下表打开对应分支及当时的使用指南。先看最小用法和验证记录，再拉目标源码。单库构建可用 <code>-PjdcrRepo=/绝对路径/sdk-repo</code> 指定已发布的依赖</td>
+</tr>
+</tbody></table></div>
+<p><strong>版本要成套。</strong> <code>2026.12.20.1</code> 是本地集成版，不假定公共 Maven 仓库已经发布。保留 Google 与 Maven Central 以解析第三方依赖。JdcrDependencies 使用 <code>cmt_compose</code> 分支下的 <code>kmp/</code> 目录，根目录旧 Android 版本表留给历史项目。不要混入旧权限包 <code>com.github.ljwx:JdcrPermissions:1.0.1</code> 或旧的单模块 DevBase。</p>
+<p><strong>相同版本号也要核对模块。</strong> <a href="https://github.com/ljwx/JdcrKmpApp/blob/420a41644b3aa8414f4f90f7f73022a097a34355/gradle/libs.versions.toml" target="_blank" rel="noopener">KmpApp 示例快照</a>随项目保存了 32 项对应制品，早于新增 MQTT 的完整包。要用 <code>jdcr.mqtt</code>，确认版本目录含 <code>mqtt</code>，本地仓库也有 <code>com.github.ljwx.jdcrhttp:jdcrmqtt</code> 和目标端变体。仅改版本字符串无法补齐制品。</p>
+<h3 id="d5h8">怎样判断可以接入</h3>
+<ol>
+<li>用真实目标检查模块组合。新 Android App 可先按本批已验证的环境复现，最低 API 24，JDK 17、Gradle 9.5.0、AGP 9.3.1、Kotlin 2.4.21、Android SDK 37.1。其他工程先核对实际编译器和依赖解析结果。</li>
+<li>先跑一条真正要用的流程。比如扫码要能识别目标码制，拒绝授权后能返回。文件传输要看最终校验结果。MQTT 要看断线重连后是否会影响业务处理。</li>
+<li>需要发版时，再核对实际设备、系统授权、旧数据升级和发行构建。优先验证会改变选型结论的地方。</li>
+</ol>
+<p>本批<a href="https://github.com/ljwx/JdcrDependencies/blob/594f90a13f79362802a93758bf3b011cca2cf281/kmp/README.md#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BF%9D%E7%95%99%E5%9B%9B%E7%A7%8D%E7%BB%84%E5%90%88" target="_blank" rel="noopener">消费验证记录</a>覆盖权限、独立 MQTT、无界面、完整组合四种 Android Debug 构建及两项 Robolectric 测试。另有 <a href="https://github.com/ljwx/jdcrhttp/blob/0faadb662a3d216d3d4a1c5269dcd0dd13e4c2c5/docs/%E7%BB%B4%E6%8A%A4%E4%B8%8E%E9%AA%8C%E8%AF%81.md#2026-12-20-%E5%A4%8D%E6%A0%B8%E7%BB%93%E8%AE%BA" target="_blank" rel="noopener">MQTT 验证记录</a>。这些记录只说明相应版本与样本。各库的硬件、系统交互与业务流程仍按使用现场判断。</p>
+<p><a id="d5-repositories"></a></p>
+<h2 id="d5h9">仓库、分支与用法</h2>
+<p>仓库名链接到本批分支。除本库直接打开随附文档外，用法链接固定在本批提交，便于以后对照。源码目录列采用 <code>build-sdk.sh</code> 的默认命名，部分与 GitHub 仓库名不同。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>GitHub 仓库与分支</th>
+<th>默认源码目录</th>
+<th>使用指南 · 基线提交</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>应用基础</td>
+<td><a href="https://github.com/ljwx/JdcrDevBase/tree/main" target="_blank" rel="noopener">JdcrDevBase</a> · <code>main</code></td>
+<td><code>JdcrDevelopBase</code></td>
+<td><a href="#d1">用法 · 258990c4</a></td>
+</tr>
+<tr>
+<td>日志</td>
+<td><a href="https://github.com/ljwx/jdcrlog/tree/main" target="_blank" rel="noopener">jdcrlog</a> · <code>main</code></td>
+<td><code>JdcrLogCommon</code></td>
+<td><a href="https://github.com/ljwx/jdcrlog/blob/3dd046ff5ce17a3f08f94544659e28e02bbddbe2/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · 3dd046ff</a></td>
+</tr>
+<tr>
+<td>权限</td>
+<td><a href="https://github.com/ljwx/JdcrPermissions/tree/main" target="_blank" rel="noopener">JdcrPermissions</a> · <code>main</code></td>
+<td><code>JdcrPermission</code></td>
+<td><a href="https://github.com/ljwx/JdcrPermissions/blob/a63807d160dbdc71c4b6065962a90b55b69a6570/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · a63807d1</a></td>
+</tr>
+<tr>
+<td>数据库与媒体协议</td>
+<td><a href="https://github.com/ljwx/JdcrDatabase/tree/main" target="_blank" rel="noopener">JdcrDatabase</a> · <code>main</code></td>
+<td><code>JdcrDatabase</code></td>
+<td><a href="https://github.com/ljwx/JdcrDatabase/blob/84859dbe48e3dd406e373acfe840cb789a64c779/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · 84859dbe</a></td>
+</tr>
+<tr>
+<td>文件与目录</td>
+<td><a href="https://github.com/ljwx/JdcrFile/tree/main" target="_blank" rel="noopener">JdcrFile</a> · <code>main</code></td>
+<td><code>JdcrFile</code></td>
+<td><a href="https://github.com/ljwx/JdcrFile/blob/1ae2b19beec7aa4436ef9e720f0fd50942574bf0/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · 1ae2b19b</a></td>
+</tr>
+<tr>
+<td>HTTP、传输与消息</td>
+<td><a href="https://github.com/ljwx/jdcrhttp/tree/codex/ktor3-kmp-transfer" target="_blank" rel="noopener">jdcrhttp</a> · <code>codex/ktor3-kmp-transfer</code></td>
+<td><code>jdcrhttp</code></td>
+<td><a href="https://github.com/ljwx/jdcrhttp/blob/0faadb662a3d216d3d4a1c5269dcd0dd13e4c2c5/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · 0faadb66</a></td>
+</tr>
+<tr>
+<td>低功耗蓝牙</td>
+<td><a href="https://github.com/ljwx/BlutoothCommon/tree/main" target="_blank" rel="noopener">BlutoothCommon</a> · <code>main</code></td>
+<td><code>BlutoothCommon</code></td>
+<td><a href="https://github.com/ljwx/BlutoothCommon/blob/d7ffb69de5a7ab16f799ed6b6753f8de8aad1504/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · d7ffb69d</a></td>
+</tr>
+<tr>
+<td>网页容器</td>
+<td><a href="https://github.com/ljwx/JdcrWebView/tree/main" target="_blank" rel="noopener">JdcrWebView</a> · <code>main</code></td>
+<td><code>JdcrWebView</code></td>
+<td><a href="https://github.com/ljwx/JdcrWebView/blob/91de691eb1a63b97db01a2b86c5bb890b4a331cb/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · 91de691e</a></td>
+</tr>
+<tr>
+<td>界面组件</td>
+<td><a href="https://github.com/ljwx/JdcrCompose/tree/main" target="_blank" rel="noopener">JdcrCompose</a> · <code>main</code></td>
+<td><code>JdcrCompose</code></td>
+<td><a href="https://github.com/ljwx/JdcrCompose/blob/30507dc960b69bb4cb2c5612a8db74fceeec1cc2/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · 30507dc9</a></td>
+</tr>
+<tr>
+<td>图片</td>
+<td><a href="https://github.com/ljwx/JdcrImage/tree/master" target="_blank" rel="noopener">JdcrImage</a> · <code>master</code></td>
+<td><code>JdcrImage</code></td>
+<td><a href="https://github.com/ljwx/JdcrImage/blob/0e072b850a89abbc46c97c6f1d418d79506ff658/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · 0e072b85</a></td>
+</tr>
+<tr>
+<td>相机与二维码</td>
+<td><a href="https://github.com/ljwx/CameraCommon/tree/main" target="_blank" rel="noopener">CameraCommon</a> · <code>main</code></td>
+<td><code>CameraCommon</code></td>
+<td><a href="https://github.com/ljwx/CameraCommon/blob/c36fd8a5cc48586eaee41275d456c72217001a7b/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · c36fd8a5</a></td>
+</tr>
+<tr>
+<td>录音与识别</td>
+<td><a href="https://github.com/ljwx/JdcrAudioRecord/tree/main" target="_blank" rel="noopener">JdcrAudioRecord</a> · <code>main</code></td>
+<td><code>JdcrAudioRecord</code></td>
+<td><a href="https://github.com/ljwx/JdcrAudioRecord/blob/cdddbf3c33c211ccb1784a547c67140ce017529f/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · cdddbf3c</a></td>
+</tr>
+<tr>
+<td>播放</td>
+<td><a href="https://github.com/ljwx/mediaplayer/tree/codex/kmp-media-player" target="_blank" rel="noopener">mediaplayer</a> · <code>codex/kmp-media-player</code></td>
+<td><code>MediaPlayer</code></td>
+<td><a href="https://github.com/ljwx/mediaplayer/blob/d38ee821e617487eeafa07a5056a497b0b727dee/docs/%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">用法 · d38ee821</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="d5h10">另三个仓库分别有什么用</h3>
+<ul>
+<li><a href="https://github.com/ljwx/JdcrDependencies/blob/594f90a13f79362802a93758bf3b011cca2cf281/kmp/README.md" target="_blank" rel="noopener">JdcrDependencies</a> 提供版本目录、批量构建和独立消费验证。新 App 从这里拿依赖配置。它无需作为运行库引入。</li>
+<li><a href="https://github.com/ljwx/JdcrFeature/blob/5815d2fe5741af3806a7f4b0e11f23c7f8ae1927/README.md" target="_blank" rel="noopener">JdcrFeature</a> 是 Android 流式会话实验，可参考 PCM 与文字串行发送、停止和麦克风释放。示例只在本地计数，没有实际网络服务或双向回执。</li>
+<li><a href="https://github.com/ljwx/JdcrCommonModule/blob/8c4215d04d862b2a966d38dcf37596bfc47cff99/docs/KMP_Compose_Upgrade_Guide.md" target="_blank" rel="noopener">JdcrCommonModule</a> 是旧 Android Fragment 嵌入 Compose 的迁移示例。想了解视图重建和释放时可以参考。新项目复用通用界面组件选 JdcrCompose。</li>
+</ul>
+<p><strong>维护本页</strong>　更新某个库时，若公开能力、分支、模块、平台或验证边界变化，同时校正这里对应的行。按同批版本目录和实际制品核对，保留验证日期。只在各库维护完整 API 和使用示例。这里记录会改变选择的事实。</p>
+<p><a href="#d6">返回文档导航</a> · <a href="案例与复核/基础库维护与防错案例.md" target="_blank" rel="noopener">查看基础库维护案例</a></p>
+</article>
+<article><h1 id="d6">开发基础库文档导航</h1>
 <p>切换调试环境后，地址、持久化偏好和回调分别在什么时候变化？</p>
-<p><a href="../README.md" target="_blank" rel="noopener">项目首页</a> · <a href="#top">打开离线开发百科</a> · <a href="#d0h6">整体架构图</a> · <a href="#d0h8">核心流程</a> · <a href="#d0h14">异常处理</a></p>
-<p><strong>接手本库</strong>　<a href="#d0h19"><strong>读到了 Release 可以立刻发请求吗</strong></a>。先对照本库的实现和断言，出现新证据再调整原有判断。公共标准见 <a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/SDK%E5%BA%93%E8%AE%BE%E8%AE%A1%E8%A7%84%E8%8C%83.md" target="_blank" rel="noopener">SDK 库设计规范</a>。</p>
-<h2 id="d5h1">按问题查阅</h2>
+<p><a href="../README.md" target="_blank" rel="noopener">项目首页</a> · <a href="#d6h2">基础库选型</a> · <a href="#top">打开离线开发百科</a> · <a href="#d6h4">产品设计</a> · <a href="#d6h5">工程规范</a> · <a href="#d6h6">案例与复核</a> · <a href="#d6h7">学习笔记</a> · <a href="#d6h8">百科工具</a></p>
+<h2 id="d6h1">按问题查阅</h2>
+<p><strong>接手 DevBase</strong>　从<a href="#d0h19">读到了 Release 可以立刻发请求吗</a>开始，沿着<a href="#d0h6">整体架构图</a>、<a href="#d0h8">核心流程</a>和<a href="#d0h14">异常处理</a>核对判断。</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -1020,7 +1487,7 @@ nav a{padding:9px 12px}input{font-size:16px}
 </tr>
 </thead>
 <tbody><tr>
-<td>理解选型、初始化、配置和代码执行顺序</td>
+<td>理解选型、初始化、配置和执行顺序</td>
 <td><a href="#d0">架构设计与演进</a></td>
 </tr>
 <tr>
@@ -1032,56 +1499,90 @@ nav a{padding:9px 12px}input{font-size:16px}
 <td><a href="#d2">自测与覆盖清单</a></td>
 </tr>
 <tr>
-<td>运行测试，定位故障，核对已验证范围</td>
+<td>运行测试，定位故障，核对验证范围</td>
 <td><a href="#d3">维护与验证</a></td>
 </tr>
 <tr>
-<td>核对兼容差异、回退条件和质量复核</td>
+<td>核对兼容差异和回退条件</td>
 <td><a href="#d4">升级与行为变更</a></td>
 </tr>
 </tbody></table></div>
-<h2 id="d5h2">项目与示例</h2>
-<p><code>JdcrDevBase</code></p>
-<p>为 Android、iOS 和 JVM 提供协程、偏好存储、日志契约、环境配置和点击节流。Android 另有启动、设备、网络、Activity、剪贴板和键盘工具。</p>
-<h2 id="d5h3">公共规范</h2>
-<p>新建、接手或重构任何 JDCR 库，先读 <a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/SDK%E5%BA%93%E8%AE%BE%E8%AE%A1%E8%A7%84%E8%8C%83.md" target="_blank" rel="noopener">SDK 库设计规范</a>，再对照该库现行源码和测试。维护者与 AI 都可以根据新证据提出更好的方案。</p>
+<h2 id="d6h2">新 App 怎么选库</h2>
+<p><a href="#d5"><strong>基础库选型指南</strong></a>按需求列出最小组合、平台与模块、已知限制、版本来源和各库入口。先判断目标端是否支持，再决定要引入的模块和需要下载的仓库。</p>
+<h2 id="d6h3">公共规范</h2>
+<h3 id="d6h4">产品设计</h3>
+<p>给设计者或 AI 一项新任务时，先读两份规范的第 00 节。改局部时，直接查相关问题。</p>
 <div class="table"><table>
 <thead>
 <tr>
-<th>要处理什么</th>
-<th>查阅</th>
+<th>关心什么</th>
+<th>规范与样例</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>编码、日志和中文注释</td>
-<td><a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0%E8%A7%84%E8%8C%83.md" target="_blank" rel="noopener">代码实现规范</a></td>
+<td>视线顺序、排版、色彩与材质</td>
+<td><a href="公共规范/界面设计/UI设计规范.md" target="_blank" rel="noopener">UI 设计规范</a> · <a href="公共规范/界面设计/主题对照·浅色.png" target="_blank" rel="noopener">同一份日程的六种浅色设计</a> · <a href="公共规范/界面设计/主题对照·深色.png" target="_blank" rel="noopener">深色对照</a></td>
 </tr>
 <tr>
-<td>如何写好每库 Wiki、怎么拆分或合并</td>
-<td><a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E6%9E%B6%E6%9E%84%E6%96%87%E6%A1%A3%E7%BC%96%E5%86%99%E8%A7%84%E8%8C%83.md" target="_blank" rel="noopener">架构文档编写规范</a> · <a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E7%99%BE%E7%A7%91%E7%94%9F%E6%88%90%E8%AF%B4%E6%98%8E.md" target="_blank" rel="noopener">百科生成说明</a></td>
+<td>用户能否预判、确认结果、取消和恢复</td>
+<td><a href="公共规范/界面设计/交互规范.md" target="_blank" rel="noopener">交互规范</a> · <a href="公共规范/界面设计/旅行日程.png" target="_blank" rel="noopener">列表、编辑与删除确认</a> · <a href="公共规范/界面设计/旅行日程.html" target="_blank" rel="noopener">可操作的旅行日程</a></td>
 </tr>
 <tr>
-<td>Demo 与验证范围</td>
-<td><a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E8%87%AA%E6%B5%8B%E7%A4%BA%E4%BE%8B%E8%AE%BE%E8%AE%A1%E8%A7%84%E8%8C%83.md" target="_blank" rel="noopener">自测示例设计规范</a></td>
-</tr>
-<tr>
-<td>过去的故障和复核基线</td>
-<td><a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E5%9F%BA%E7%A1%80%E5%BA%93%E7%BB%B4%E6%8A%A4%E4%B8%8E%E9%98%B2%E9%94%99%E6%A1%88%E4%BE%8B.md" target="_blank" rel="noopener">基础库维护与防错案例</a> · <a href="%E5%85%AC%E5%85%B1%E8%A7%84%E8%8C%83/%E8%B4%A8%E9%87%8F%E5%A4%8D%E6%A0%B8%E8%AE%B0%E5%BD%95.md" target="_blank" rel="noopener">质量复核记录</a></td>
+<td>细节如何影响判断</td>
+<td><a href="公共规范/界面设计/播放与下载控件.png" target="_blank" rel="noopener">分清只读进度和可拖动控件</a> · <a href="公共规范/界面设计/确认弹窗.png" target="_blank" rel="noopener">确认弹窗的留白与动作层级</a></td>
 </tr>
 </tbody></table></div>
-<h2 id="d5h4">学习笔记</h2>
-<p>独立学习资料，和本库的集成步骤分开查阅。</p>
-<ul>
-<li><a href="%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/%E5%8D%8F%E7%A8%8B%E6%95%B0%E6%8D%AE%E6%B5%81%E9%80%9F%E6%9F%A5.md" target="_blank" rel="noopener">协程数据流速查</a></li>
-<li><a href="%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/%E5%B8%B8%E7%94%A8%E6%95%B0%E6%8D%AE%E6%A3%80%E6%9F%A5%E6%8E%A5%E5%8F%A3.md" target="_blank" rel="noopener">常用数据检查接口</a></li>
-<li><a href="%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/%E7%BC%96%E7%A8%8B%E5%8A%A9%E6%89%8B%E6%A8%A1%E5%9E%8B%E6%80%A7%E4%BB%B7%E6%AF%94%E5%AF%B9%E6%AF%94.md" target="_blank" rel="noopener">编程助手模型性价比对比</a></li>
-<li><a href="%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/%E8%8B%B9%E6%9E%9C%E7%A7%BB%E5%8A%A8%E5%BC%80%E5%8F%91/%E5%85%A5%E9%97%A8%E5%AF%BC%E8%AF%BB.md" target="_blank" rel="noopener">入门导读</a></li>
-<li><a href="%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/%E8%8B%B9%E6%9E%9C%E7%A7%BB%E5%8A%A8%E5%BC%80%E5%8F%91/%E5%AE%89%E5%8D%93%E4%B8%8E%E8%8B%B9%E6%9E%9C%E7%A7%BB%E5%8A%A8%E5%BC%80%E5%8F%91%E6%A6%82%E5%BF%B5%E5%AF%B9%E7%85%A7.md" target="_blank" rel="noopener">安卓与苹果移动开发概念对照</a></li>
-<li><a href="%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/%E8%8B%B9%E6%9E%9C%E7%A7%BB%E5%8A%A8%E5%BC%80%E5%8F%91/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8%E6%89%8B%E5%86%8C.md" target="_blank" rel="noopener">开发工具基础入门手册</a></li>
-<li><a href="%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/%E8%8B%B9%E6%9E%9C%E7%A7%BB%E5%8A%A8%E5%BC%80%E5%8F%91/%E6%97%A5%E5%BF%97%E6%96%AD%E7%82%B9%E4%B8%8E%E8%B0%83%E8%AF%95.md" target="_blank" rel="noopener">日志断点与调试</a></li>
-<li><a href="%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/%E8%8B%B9%E6%9E%9C%E7%A7%BB%E5%8A%A8%E5%BC%80%E5%8F%91/%E7%9C%9F%E6%9C%BA%E8%BF%90%E8%A1%8C%E4%B8%8E%E4%BB%A3%E7%A0%81%E7%AD%BE%E5%90%8D.md" target="_blank" rel="noopener">真机运行与代码签名</a></li>
-<li><a href="%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/%E8%8B%B9%E6%9E%9C%E7%A7%BB%E5%8A%A8%E5%BC%80%E5%8F%91/%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84%E4%B8%8E%E6%89%BE%E4%BB%A3%E7%A0%81%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">项目目录结构与找代码指南</a></li>
-</ul>
+<p>旅行日程原型可单独下载，用浏览器离线打开。试着在编辑中切换手机与 Pad，再模拟保存失败。冰箱的主题和示例数据供设计参考。通用稿在此维护，KmpApp 的 <code>docs/界面设计</code> 保留同版正文和样例，调整时一起核对。</p>
+<h3 id="d6h5">工程规范</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>关心什么</th>
+<th>主要依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>新库设计、职责边界、兼容性和重构范围</td>
+<td><a href="公共规范/SDK库设计规范.md" target="_blank" rel="noopener">SDK 库设计规范</a></td>
+</tr>
+<tr>
+<td>实现需求、处理失败、关键日志和中文注释</td>
+<td><a href="公共规范/代码实现规范.md" target="_blank" rel="noopener">代码实现规范</a></td>
+</tr>
+<tr>
+<td>写清设计取舍、实现依据和后续改进条件</td>
+<td><a href="公共规范/架构文档编写规范.md" target="_blank" rel="noopener">架构文档编写规范</a></td>
+</tr>
+<tr>
+<td>设计 Demo、回归场景和验收证据</td>
+<td><a href="公共规范/自测示例设计规范.md" target="_blank" rel="noopener">自测示例设计规范</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="d6h6">案例与复核</h2>
+<p><a href="案例与复核/基础库维护与防错案例.md" target="_blank" rel="noopener">基础库维护与防错案例</a>按实际问题查决策、反例与验证办法。<a href="案例与复核/质量复核记录.md" target="_blank" rel="noopener">质量复核记录</a>按日期查各轮评审和评分依据。接手某个库时，先对照该库当前的源码与测试，再判断历史结论是否仍然适用。</p>
+<h2 id="d6h7">学习笔记</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>主题</th>
+<th>阅读入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kotlin 速查</td>
+<td><a href="学习笔记/Kotlin速查/协程数据流速查.md" target="_blank" rel="noopener">协程数据流</a> · <a href="学习笔记/Kotlin速查/常用数据检查接口.md" target="_blank" rel="noopener">常用数据检查接口</a></td>
+</tr>
+<tr>
+<td>从 Android 转到 iOS</td>
+<td><a href="学习笔记/苹果移动开发/入门导读.md" target="_blank" rel="noopener">入门导读与阅读顺序</a> · <a href="学习笔记/苹果移动开发/项目目录结构与找代码指南.md" target="_blank" rel="noopener">项目结构</a> · <a href="学习笔记/苹果移动开发/真机运行与代码签名.md" target="_blank" rel="noopener">真机与签名</a> · <a href="学习笔记/苹果移动开发/日志断点与调试.md" target="_blank" rel="noopener">调试</a></td>
+</tr>
+<tr>
+<td>历史选型资料</td>
+<td><a href="学习笔记/编程助手模型性价比对比（2026-07-27）.md" target="_blank" rel="noopener">编程助手模型性价比对比</a>只反映 2026-07-27 整理时的价格和样本</td>
+</tr>
+</tbody></table></div>
+<h2 id="d6h8">百科工具</h2>
+<p><a href="百科工具/百科生成说明.md" target="_blank" rel="noopener">百科生成说明</a>收录本地生成命令和检查方法。脚本和模板集中在 <a href="百科工具/" target="_blank" rel="noopener">百科工具</a>。维护时先改对应的 Markdown 原稿和导航，再生成 <code>开发百科.html</code>。</p>
 </article>
 </div></main></div>
 <dialog aria-label="图表详情"><form method="dialog"><button>关闭 ×</button></form><div></div></dialog>
