@@ -13,7 +13,6 @@ private var register = false
 
 internal fun setupCrashHandler() {
     if (register) return
-    register = true
     val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
         try {
@@ -30,16 +29,20 @@ internal fun setupCrashHandler() {
         } catch (e: Throwable) {
             e.printStackTrace()
         } finally {
-            if (defaultHandler == null) {
-                JdcrDevBaseLog.w("杀掉App")
-                Process.killProcess(Process.myPid())
-                exitProcess(10)
-            } else {
-                JdcrDevBaseLog.w("交给其他处理者")
-                defaultHandler.uncaughtException(thread, throwable)
+            try {
+                if (defaultHandler == null) JdcrDevBaseLog.w("杀掉App")
+                else JdcrDevBaseLog.w("交给其他处理者")
+            } finally {
+                if (defaultHandler == null) {
+                    Process.killProcess(Process.myPid())
+                    exitProcess(10)
+                } else {
+                    defaultHandler.uncaughtException(thread, throwable)
+                }
             }
         }
     }
+    register = true
 }
 
 private fun truncate(text: String, maxLength: Int): String {

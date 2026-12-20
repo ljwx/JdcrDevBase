@@ -8,6 +8,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.os.Build
 import android.os.Process
+import androidx.annotation.MainThread
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -67,13 +68,25 @@ object JdcrAppUtils {
     private val _isForeground = MutableStateFlow(false)
     val isForeground: StateFlow<Boolean> = _isForeground.asStateFlow()
 
-    internal fun onApplicationCreate(application: Application) {
-        applicationContext = application.applicationContext
+    internal fun installContext(context: Context) {
+        applicationContext = context.applicationContext
+    }
+
+    /** 在 Application.onCreate 按需启用主进程功能。重复调用只会补装，已启用的功能持续到进程退出。 */
+    @MainThread
+    fun initialize(
+        application: Application,
+        trackForeground: Boolean = false,
+        trackActivities: Boolean = false,
+        captureCrashes: Boolean = false
+    ) {
+        installContext(application)
+        if (!trackForeground && !trackActivities && !captureCrashes) return
         if (!isMainProcess()) return
         JdcrDevBaseLog.i("主进程基础功能初始化")
-        addAppForegroundObserver()
-        JdcrActivityUtils.init(application)
-        setupCrashHandler()
+        if (trackForeground) ProcessLifecycleOwner.get().lifecycle.addObserver(foregroundObserver)
+        if (trackActivities) JdcrActivityUtils.init(application)
+        if (captureCrashes) setupCrashHandler()
     }
 
     fun getAppContext(): Context = applicationContext
@@ -104,21 +117,19 @@ object JdcrAppUtils {
         }
     }
 
-    /**
-     * 延迟大约 700ms，用来滤掉切页和旋转
-     */
-    private fun addAppForegroundObserver() {
-        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+    // Lifecycle 按观察者身份去重，重复初始化复用同一个实例。
+    private val foregroundObserver by lazy {
+        object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
-                JdcrDevBaseLog.i("app进入前台")
                 _isForeground.value = true
+                JdcrDevBaseLog.i("app进入前台")
             }
 
             override fun onStop(owner: LifecycleOwner) {
-                JdcrDevBaseLog.i("app进入后台")
                 _isForeground.value = false
+                JdcrDevBaseLog.i("app进入后台")
             }
-        })
+        }
     }
 
     fun restartApp() {

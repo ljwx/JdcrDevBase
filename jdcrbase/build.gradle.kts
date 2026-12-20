@@ -34,13 +34,12 @@ kotlin {
             implementation(libs.coroutines.test)
         }
         androidMain.dependencies {
-            api(libs.androidx.appcompat)
-            api(libs.androidx.core.ktx)
-            api(libs.coroutines.android)
-            api(libs.androidx.lifecycle.runtime.ktx)
-            api("androidx.lifecycle:lifecycle-process:2.11.0")
-            api("androidx.startup:startup-runtime:1.2.0")
-            api("androidx.datastore:datastore-preferences:1.2.1")
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.coroutines.android)
+            implementation(libs.androidx.lifecycle.runtime.ktx)
+            implementation("androidx.lifecycle:lifecycle-process:2.11.0")
+            implementation("androidx.startup:startup-runtime:1.2.0")
+            implementation("androidx.datastore:datastore-preferences:1.2.1")
         }
     }
 }
@@ -48,10 +47,6 @@ kotlin {
 // JitPack 会去掉 iOS 元数据 URL 中的 classifier，两个文件名均提供相同内容。
 publishing.publications.withType<MavenPublication>().configureEach {
     if (name == "kotlinMultiplatform") artifactId = "base"
-    if (name == "android") {
-        groupId = "com.github.ljwx"
-        artifactId = "JdcrDevBase"
-    }
     if (name.startsWith("ios")) {
         val metadata = "${name}MetadataElements"
         artifact(providers.provider { tasks.getByName(metadata).outputs.files.singleFile }) {

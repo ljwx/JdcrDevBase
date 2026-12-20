@@ -15,11 +15,6 @@ import com.jdcr.jdcrbase.view.ClickThrottle
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 
-private class Host(override val first: String) : EnvHostData {
-    override val second = ""
-    override val third = ""
-}
-
 private suspend fun preferenceCheck(block: suspend (String) -> String): String {
     val key = "selftest.${System.nanoTime()}"
     return try { block(key) } finally { withContext(NonCancellable) { Pref.remove(key) } }
@@ -100,12 +95,7 @@ internal fun baseCases(screen: Activity) = listOf(
     },
     DemoCase("调度与工具", "环境切换与恢复", "覆盖异步恢复，核对最终环境并还原原有偏好") {
         val old = Pref.getString("jdcr_app_env")
-        fun init() = JdcrAppEnvUtils.initInfo(
-            JdcrAppEnv.Release(Host("release"), Host("web")),
-            JdcrAppEnv.Internal.Staging(Host("staging"), Host("web")),
-            JdcrAppEnv.Internal.Test(Host("test"), Host("web")),
-            JdcrAppEnv.Internal.Dev(Host("dev"), Host("web")), true
-        )
+        fun init() = JdcrAppEnvUtils.initInfo(initFromCache = true)
         try {
             init()
             val result = CompletableDeferred<Boolean>()
@@ -114,9 +104,10 @@ internal fun baseCases(screen: Activity) = listOf(
             check(result.await() && JdcrAppEnvUtils.getTypeCache() == JdcrAppEnv.Type.Test)
             JdcrAppEnvUtils.destroy()
             init()
-            JdcrAppEnvUtils.env.first { it.type == JdcrAppEnv.Type.Test }
+            val restored = JdcrAppEnvUtils.awaitReady()
+            check(restored.failure == null && restored.environment.type == JdcrAppEnv.Type.Test)
             check(!JdcrAppEnvUtils.isCurrentRelease())
-            "重建后恢复到 ${JdcrAppEnvUtils.getCurrent().host.first}"
+            "重建后恢复到 ${restored.environment.type}"
         } finally {
             JdcrAppEnvUtils.destroy()
             withContext(NonCancellable) { check(Pref.putString("jdcr_app_env", old)) }
